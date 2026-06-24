@@ -10,7 +10,6 @@ enum class AiBackend(val label: String) {
     LLAMA_ONDEVICE("Gemma 2B (on-device)"),
     GEMINI_API("Gemini API"),
     OPENROUTER("OpenRouter"),
-    PATTERN("Fallback engine"),
     NONE("Not configured")
 }
 
@@ -49,8 +48,8 @@ object AgentEngine {
         if (context != null) {
             val response = runBlocking {
                 tryApi(context, intent.rawInput)
-                    ?: LocalAiEngine.ask(intent.rawInput, context)
-            }
+                    ?: tryLocalModel(intent.rawInput, context)
+            } ?: ""
             if (response.isNotBlank()) return "> $response"
         }
 
@@ -65,18 +64,18 @@ object AgentEngine {
                 AiProvider.GEMINI -> {
                     val key = ConfigDataStore.getApiKey(context)
                     if (!key.isNullOrBlank()) AiBackend.GEMINI_API
-                    else if (LocalAiEngine.isModelReady(context)) AiBackend.LLAMA_ONDEVICE
+                    else if (LocalLlmEngine.isAvailable(context)) AiBackend.LLAMA_ONDEVICE
                     else AiBackend.NONE
                 }
                 AiProvider.OPENROUTER -> {
                     val key = ConfigDataStore.getOpenRouterKey(context)
                     if (!key.isNullOrBlank()) AiBackend.OPENROUTER
-                    else if (LocalAiEngine.isModelReady(context)) AiBackend.LLAMA_ONDEVICE
+                    else if (LocalLlmEngine.isAvailable(context)) AiBackend.LLAMA_ONDEVICE
                     else AiBackend.NONE
                 }
                 AiProvider.LOCAL -> {
-                    if (LocalAiEngine.isModelReady(context)) AiBackend.LLAMA_ONDEVICE
-                    else AiBackend.PATTERN
+                    if (LocalLlmEngine.isAvailable(context)) AiBackend.LLAMA_ONDEVICE
+                    else AiBackend.NONE
                 }
             }
         }
@@ -91,5 +90,11 @@ object AgentEngine {
         }
         if (apiKey.isNullOrBlank()) return null
         return AiClient.ask(prompt, apiKey, provider)
+    }
+
+    private suspend fun tryLocalModel(prompt: String, context: Context): String? {
+        if (!LocalLlmEngine.isAvailable(context)) return null
+        if (!LocalLlmEngine.loadModel(context)) return null
+        return LocalLlmEngine.generate(prompt)
     }
 }
