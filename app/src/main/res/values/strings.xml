@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">pragma</string>
+    <string name="widget_name">pragma Agent</string>
+    <string name="widget_description">On-device autonomous system agent widget</string>
+    <string name="notification_channel_id">pragma_system_agent</string>
+    <string name="notification_channel_name">pragma System Agent</string>
+    <string name="notification_channel_desc">Background agent task notifications</string>
+    <string name="settings_title">pragma</string>
+    <string name="dashboard_title">pragma console</string>
+</resources>
