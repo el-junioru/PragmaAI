@@ -24,9 +24,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const scene = new THREE.Scene();
 scene.background = null;
 
-const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-camera.position.set(0, 1.6, 6);
-camera.lookAt(0, 0.8, 0);
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+camera.position.set(0, 1.1, 4.0);
+camera.lookAt(0, 0.9, 0);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
@@ -43,12 +43,12 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.autoRotate = true;
-controls.autoRotateSpeed = 0.6;
-controls.minDistance = 3;
+controls.autoRotateSpeed = 0.5;
+controls.minDistance = 2;
 controls.maxDistance = 10;
-controls.minPolarAngle = 0.3;
-controls.maxPolarAngle = 1.2;
-controls.target.set(0, 0.8, 0);
+controls.minPolarAngle = 0;
+controls.maxPolarAngle = Math.PI;
+controls.target.set(0, 0.9, 0);
 controls.update();
 
 const clock = new THREE.Clock();
@@ -479,16 +479,16 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-// Handle resize
 function resize() {
   const w = renderer.domElement.parentElement.clientWidth || window.innerWidth;
   const h = renderer.domElement.parentElement.clientHeight || window.innerHeight;
   const aspect = w / h;
 
-  if (aspect > 1) {
-    camera.position.set(0, 1.6, 5 + (aspect - 1) * 1.5);
+  // Adjust distance to keep robot fully visible
+  if (aspect > 1.2) {
+    camera.position.z = 5.5;
   } else {
-    camera.position.set(0, 1.6, 6);
+    camera.position.z = 4.5;
   }
 
   camera.aspect = aspect;
